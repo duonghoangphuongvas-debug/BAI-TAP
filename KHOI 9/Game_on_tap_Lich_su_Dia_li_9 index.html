@@ -1,0 +1,814 @@
+<!doctype html>
+<html lang="vi">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<meta name="color-scheme" content="light">
+<title>Game ôn tập Lịch sử và Địa lí 9</title>
+<style>
+:root {
+  font-family: "Segoe UI", Arial, sans-serif;
+  color: #142852;
+  background: #ebf6ff;
+  --blue: #203cac;
+  --ink: #142852;
+  --muted: #465d7d;
+  --line: #c8d9ef;
+  --accent: #203cac;
+}
+* { box-sizing: border-box; }
+[hidden] { display: none !important; }
+body {
+  margin: 0;
+  min-height: 100vh;
+  background: radial-gradient(ellipse at 5% 16%, #d3f7ed 0%, transparent 49%),
+    radial-gradient(ellipse at 92% 85%, #e3e0ff 0%, transparent 53%), #edf7ff;
+}
+button { font: inherit; cursor: pointer; color: inherit; }
+button:focus-visible { outline: 4px solid #6542c7; outline-offset: 4px; }
+h1, h2, h3, p { margin: 0; }
+.shell { width: min(1160px, 94vw); margin: auto; padding: 18px 0 22px; }
+.top { display: flex; gap: 12px; align-items: center; justify-content: space-between; margin-bottom: 16px; }
+.brand { display: flex; gap: 10px; align-items: center; font-weight: 800; font-size: clamp(16px, 2vw, 22px); }
+.mark, .subject-icon { display: grid; place-items: center; flex-shrink: 0; }
+.mark { width: 40px; height: 40px; border-radius: 13px; background: #2345bf; color: white; font-size: 24px; }
+.tools, .actions { display: flex; flex-wrap: wrap; align-items: center; gap: 10px; }
+.control, .primary {
+  border-radius: 13px; padding: 10px 16px; min-height: 44px;
+  font-size: 17px; font-weight: 750; border: 1px solid var(--line); background: #fff;
+}
+.control:hover { background: #e9efff; border-color: #819cd9; }
+.primary { background: var(--blue); color: #fff; border-color: var(--blue); padding-inline: 22px; }
+.primary:hover { background: #162a86; }
+.primary:disabled { background: #e5ebf7; border-color: #d5deed; color: #4d5c77; cursor: default; }
+.hero {
+  position: relative; overflow: hidden; isolation: isolate; min-height: 295px;
+  display: flex; align-items: center; padding: clamp(26px, 5vw, 66px);
+  border-radius: 29px; background: linear-gradient(116deg, #142f97, #3b50d1 66%, #5554db); color: #fff;
+  box-shadow: 0 14px 32px #253fb12c;
+}
+.hero-content { position: relative; z-index: 1; }
+.eyebrow { display: block; text-transform: uppercase; letter-spacing: .14em; font-weight: 800; font-size: 15px; color: #aff8f1; margin-bottom: 10px; }
+.hero h1 { font-size: clamp(42px, 6.2vw, 80px); line-height: 1.03; letter-spacing: -.045em; }
+.hero p { font-size: clamp(20px, 2.2vw, 27px); margin-top: 16px; color: #fff; }
+.art { position: absolute; inset: 0 0 0 auto; width: 43%; overflow: hidden; pointer-events: none; }
+.orbit { position: absolute; border: 1px solid #e5ffff5c; border-radius: 50%; width: 420px; height: 240px; right: -20px; top: 30px; transform: rotate(-22deg); }
+.orbit.second { right: -42px; top: 39px; transform: rotate(22deg); }
+.tile {
+  position: absolute; display: grid; place-items: center;
+  width: clamp(70px, 9vw, 112px); aspect-ratio: 1; border-radius: 25%;
+  box-shadow: 0 10px 0 #18257585, 0 18px 20px #152d8660;
+  font-size: clamp(35px, 6vw, 75px); font-weight: 900;
+}
+.tile-a { color: #413586; background: #ffe477; left: 14%; top: 31%; transform: rotate(-14deg); }
+.tile-b { color: #0b605a; background: #78f2cf; left: 48%; top: 17%; transform: rotate(15deg); }
+.tile-c { color: #71407b; background: #fbbff4; left: 50%; top: 57%; transform: rotate(-9deg); }
+.sparkle { position: absolute; color: #fff5ad; font-size: 38px; right: 10%; top: 48%; }
+.subject-heading { font-size: clamp(22px, 3vw, 31px); margin: 25px 0 12px; }
+.subjects { display: grid; grid-template-columns: 1fr 1fr; gap: 16px; }
+.subject {
+  display: grid; grid-template-columns: auto 1fr;
+  gap: 15px; text-align: left; align-items: center; padding: 21px;
+  border-radius: 21px; border: 2px solid var(--card-line); background: var(--card);
+  box-shadow: 0 6px 0 var(--card-line); transition: transform .15s ease;
+}
+.subject:hover { transform: translateY(-3px); }
+.history { --card: #ffefbd; --card-line: #ebbb54; --accent: #82500c; }
+.geography { --card: #d5f8ef; --card-line: #7dd8c4; --accent: #0a685a; }
+.subject-icon { width: 64px; height: 64px; font-size: 33px; background: #fff8; border-radius: 17px; }
+.subject strong { display: block; font-size: clamp(23px, 3vw, 35px); letter-spacing: -.025em; }
+.subject small { display: block; font-size: 17px; color: var(--accent); font-weight: 700; margin-top: 4px; }
+.tip { color: var(--muted); text-align: center; font-size: 16px; margin-top: 21px; }
+.board {
+  background: #fff; border: 1px solid #d0e0f4; border-top: 5px solid var(--card-line);
+  padding: clamp(14px, 2.15vw, 26px); border-radius: 23px; box-shadow: 0 12px 30px #21468015;
+}
+.stats, .bottom { display: flex; align-items: center; justify-content: space-between; gap: 12px; }
+.stats { flex-wrap: wrap; font-size: clamp(17px, 1.9vw, 22px); font-weight: 800; margin-bottom: 8px; }
+.stats-left { display: flex; align-items: center; gap: 12px; flex-wrap: wrap; }
+.tag { padding: 5px 12px; color: var(--accent); background: var(--card); border-radius: 11px; }
+.score { color: #264585; }
+progress { display: block; width: 100%; height: 11px; border: 0; border-radius: 50px; overflow: hidden; background: #e9eff9; }
+progress::-webkit-progress-bar { background: #e9eff9; }
+progress::-webkit-progress-value { background: linear-gradient(90deg, #4862e3, #2b9dae); border-radius: 50px; }
+progress::-moz-progress-bar { background: #4862e3; border-radius: 50px; }
+.question {
+  font-size: clamp(24px, 3.1vw, 40px); line-height: 1.17; letter-spacing: -.022em;
+  margin: 15px 0 16px; text-wrap: pretty;
+}
+.answers { display: grid; grid-template-columns: repeat(2, minmax(0, 1fr)); gap: 10px; }
+.answer {
+  display: flex; align-items: center; text-align: left; gap: 13px; width: 100%; min-height: 68px;
+  padding: 10px 12px; border: 2px solid #c9d7f1; border-radius: 14px;
+  background: var(--option-bg); font-size: clamp(18px, 2vw, 25px); font-weight: 675; line-height: 1.22;
+}
+.answer:nth-child(1) { --option-bg: #edf3ff; --badge: #2445b4; }
+.answer:nth-child(2) { --option-bg: #f4efff; --badge: #6340ac; }
+.answer:nth-child(3) { --option-bg: #fff5e1; --badge: #875009; }
+.answer:nth-child(4) { --option-bg: #e8f9fc; --badge: #05647c; }
+.answer:hover:not([aria-disabled="true"]) { border-color: var(--badge); box-shadow: 0 2px 6px #29489220; }
+.answer[aria-disabled="true"] { cursor: default; }
+.letter {
+  display: grid; place-items: center; flex: 0 0 auto; border-radius: 10px;
+  width: 38px; height: 38px; background: var(--badge); color: #fff; font-weight: 850;
+}
+.answer.good { --badge: #127445; border-color: #24955d; background: #dcfae9; color: #10452c; }
+.answer.bad { --badge: #a13748; border-color: #bc4960; background: #ffedf0; color: #701f31; }
+.answer-text { overflow-wrap: anywhere; }
+.answer-status { margin-left: auto; font-weight: 900; }
+.feedback {
+  margin-top: 12px; padding: 10px 15px; background: #effaf5;
+  border-left: 5px solid #209358; border-radius: 10px;
+}
+.feedback.missed { background: #fff4de; border-color: #c47b17; }
+.feedback a { display: inline-block; margin-top: 6px; color: #203cac; font-size: 16px; }
+.feedback h3 { font-size: clamp(18px, 1.95vw, 24px); }
+.feedback p { margin-top: 4px; font-size: clamp(17px, 1.75vw, 22px); line-height: 1.3; }
+.bottom { margin-top: 12px; flex-wrap: wrap; }
+.shortcuts { color: var(--muted); font-size: 16px; }
+.result { text-align: center; padding: clamp(25px, 6vw, 70px); }
+.result-icon { font-size: 56px; }
+.result h1 { font-size: clamp(32px, 5vw, 59px); margin-top: 12px; }
+.result p { margin-top: 13px; font-size: 22px; }
+.result strong { display: block; margin: 12px 0 20px; font-size: clamp(40px, 7vw, 80px); color: var(--accent); }
+.result .actions { justify-content: center; }
+#celebration { position: fixed; z-index: 2; inset: 0; pointer-events: none; overflow: hidden; }
+.piece { position: absolute; top: -16px; border-radius: 3px; width: 11px; height: 16px; animation: fall 1.05s ease-in both; }
+@keyframes fall { to { transform: translate(var(--drift), 65vh) rotate(570deg); opacity: 0; } }
+@media(max-width: 670px) {
+  .top { align-items: flex-start; }
+  .top .tools { justify-content: flex-end; }
+  .mark { display: none; }
+  .hero { min-height: 230px; }
+  .art { opacity: .44; width: 38%; }
+  .tile-b, .tile-c, .sparkle { display: none; }
+  .tile-a { left: 20%; top: 17%; }
+  .subjects, .answers { grid-template-columns: 1fr; }
+  .subject { padding: 13px; }
+  .subject-icon { width: 50px; height: 50px; }
+  .answer { min-height: 55px; }
+  .shortcuts { display: none; }
+}
+@media(prefers-reduced-motion: reduce) {
+  *, *::before, *::after { animation: none !important; transition: none !important; }
+}
+</style>
+</head>
+<body>
+<div class="shell">
+  <header class="top">
+    <div class="brand"><span class="mark" aria-hidden="true">✦</span> Ôn tập lớp 9</div>
+    <div class="tools">
+      <button class="control" id="sound" type="button" aria-label="Âm thanh" aria-pressed="true">🔊 Âm thanh bật</button>
+      <button class="control" id="fullscreen" type="button">⛶ Toàn màn hình</button>
+    </div>
+  </header>
+  <main>
+    <section id="home" aria-labelledby="home-title">
+      <div class="hero">
+        <div class="hero-content">
+          <span class="eyebrow">Game trắc nghiệm</span>
+          <h1 id="home-title" tabindex="-1">Lịch sử<br>và Địa lí 9</h1>
+          <p>31 câu hỏi · 4 lựa chọn mỗi câu</p>
+        </div>
+        <div class="art" aria-hidden="true">
+          <span class="orbit"></span><span class="orbit second"></span>
+          <span class="tile tile-a">A</span><span class="tile tile-b">B</span>
+          <span class="tile tile-c">C</span><span class="sparkle">✦</span>
+        </div>
+      </div>
+      <h2 class="subject-heading">Chọn phân môn</h2>
+      <div class="subjects">
+        <button class="subject history" type="button" data-subject="history">
+          <span class="subject-icon" aria-hidden="true">🏛️</span>
+          <span><strong>Lịch sử</strong><small>18 câu · Thế giới sau năm 1945</small></span>
+        </button>
+        <button class="subject geography" type="button" data-subject="geography">
+          <span class="subject-icon" aria-hidden="true">🌍</span>
+          <span><strong>Địa lí</strong><small>13 câu · Địa lí Việt Nam</small></span>
+        </button>
+      </div>
+      <p class="tip">Dùng chuột hoặc phím A, B, C, D để trả lời.</p>
+    </section>
+    <section id="game" class="board" aria-labelledby="question" hidden>
+      <div class="stats">
+        <div class="stats-left"><span id="subject" class="tag"></span><span id="counter"></span></div>
+        <div class="score" id="score"></div>
+      </div>
+      <progress id="progress" aria-label="Số câu đã trả lời"></progress>
+      <h1 id="question" class="question" tabindex="-1"></h1>
+      <div class="answers" id="answers" role="group" aria-label="Bốn phương án trả lời"></div>
+      <div id="feedback" class="feedback" aria-live="polite" hidden>
+        <h3 id="verdict"></h3>
+        <p id="explanation"></p>
+        <a id="source" href="https://thuvienphapluat.vn/van-ban/Van-hoa-Xa-hoi/Quyet-dinh-806-QD-BNNMT-2026-cong-bo-ket-qua-ra-soat-ho-ngheo-theo-chuan-ngheo-da-chieu-697329.aspx?tab=3" target="_blank" rel="noopener" hidden>Nguồn số liệu năm 2025 · Quyết định 806/QĐ-BNNMT</a>
+      </div>
+      <div class="bottom">
+        <div class="actions">
+          <button class="control" id="choose" type="button">Chọn môn</button>
+          <button class="control" id="restart" type="button">Làm lại</button>
+        </div>
+        <span class="shortcuts">Phím A · B · C · D</span>
+        <button class="primary" id="next" type="button" disabled>Câu tiếp theo</button>
+      </div>
+    </section>
+    <section id="result" class="board result" aria-labelledby="result-title" hidden>
+      <div class="result-icon" aria-hidden="true">🏆</div>
+      <h1 id="result-title" tabindex="-1">Hoàn thành lượt chơi!</h1>
+      <p id="result-subject"></p>
+      <strong id="total-score"></strong>
+      <div class="actions">
+        <button class="primary" id="play-again" type="button">Làm lại</button>
+        <button class="control" id="result-choose" type="button">Chọn môn</button>
+      </div>
+    </section>
+  </main>
+</div>
+<div id="celebration" aria-hidden="true"></div>
+<script type="application/json" id="question-data">{
+  "history": [
+    {
+      "prompt": "Trong công cuộc xây dựng chủ nghĩa xã hội từ năm 1950 đến đầu những năm 1970, Liên Xô trở thành",
+      "options": [
+        "cường quốc công nghiệp đứng đầu thế giới.",
+        "cường quốc công nghiệp đứng thứ hai thế giới.",
+        "nước duy nhất sở hữu vũ khí hạt nhân.",
+        "trung tâm tài chính lớn nhất thế giới."
+      ],
+      "answer": 1,
+      "explanation": "Trong giai đoạn này, sản xuất công nghiệp Liên Xô tăng mạnh. Đến đầu những năm 1970, Liên Xô đứng thứ hai thế giới về công nghiệp, sau Mỹ."
+    },
+    {
+      "prompt": "Năm 1949, Liên Xô đạt được thành tựu khoa học – kĩ thuật nổi bật nào sau đây?",
+      "options": [
+        "Phóng thành công vệ tinh nhân tạo đầu tiên của Trái Đất.",
+        "Chế tạo thành công bom nguyên tử.",
+        "Đưa con người bay vào vũ trụ lần đầu tiên.",
+        "Xây dựng nhà máy điện hạt nhân đầu tiên trên thế giới."
+      ],
+      "answer": 1,
+      "explanation": "Liên Xô thử thành công bom nguyên tử vào năm 1949. Vệ tinh Spút-nic được phóng năm 1957 và chuyến bay của Ga-ga-rin diễn ra năm 1961."
+    },
+    {
+      "prompt": "Từ năm 1945 đến năm 1949, các nước Đông Âu đã hoàn thành nhiệm vụ trọng tâm nào?",
+      "options": [
+        "Cơ bản cách mạng dân chủ nhân dân.",
+        "Công nghiệp hóa, hiện đại hóa đất nước.",
+        "Xây dựng hoàn chỉnh chủ nghĩa xã hội.",
+        "Cải cách kinh tế theo cơ chế thị trường."
+      ],
+      "answer": 0,
+      "explanation": "Đến năm 1949, các nước Đông Âu cơ bản hoàn thành cách mạng dân chủ nhân dân, với những nhiệm vụ như củng cố chính quyền mới và cải cách ruộng đất."
+    },
+    {
+      "prompt": "Từ năm 1945 đến đầu những năm 1970, nền kinh tế Mỹ có đặc điểm nổi bật nào?",
+      "options": [
+        "Lâm vào khủng hoảng suy thoái trầm trọng.",
+        "Phát triển chậm chạp do gánh nặng chi phí quân sự.",
+        "Phát triển mạnh mẽ, giữ vị trí hàng đầu trong thế giới tư bản.",
+        "Bị kinh tế các nước Tây Âu và Nhật Bản vượt xa."
+      ],
+      "answer": 2,
+      "explanation": "Sau Chiến tranh thế giới thứ hai, Mỹ có tiềm lực công nghiệp và tài chính lớn, giữ vị trí hàng đầu trong thế giới tư bản."
+    },
+    {
+      "prompt": "Một trong những nội dung chủ yếu trong chính sách đối ngoại của Mỹ sau Chiến tranh thế giới thứ hai là",
+      "options": [
+        "hòa bình, trung lập và không liên minh.",
+        "thực hiện chiến lược toàn cầu.",
+        "hỗ trợ tuyệt đối phong trào giải phóng dân tộc.",
+        "rút khỏi tất cả các liên minh quân sự quốc tế."
+      ],
+      "answer": 1,
+      "explanation": "Mỹ triển khai chiến lược toàn cầu để mở rộng ảnh hưởng và kiềm chế Liên Xô cùng các nước xã hội chủ nghĩa."
+    },
+    {
+      "prompt": "Năm 1951, sáu nước Tây Âu đã thành lập tổ chức nào?",
+      "options": [
+        "Cộng đồng Than – Thép châu Âu.",
+        "Cộng đồng Kinh tế châu Âu (EEC).",
+        "Liên minh châu Âu (EU).",
+        "Cộng đồng Năng lượng nguyên tử châu Âu."
+      ],
+      "answer": 0,
+      "explanation": "Năm 1951, sáu nước Tây Âu kí hiệp ước thành lập Cộng đồng Than – Thép châu Âu, đặt cơ sở cho quá trình liên kết khu vực."
+    },
+    {
+      "prompt": "Năm 1961, Liên Xô đạt được thành tựu khoa học – kĩ thuật mang tính đột phá nào?",
+      "options": [
+        "Phóng thành công vệ tinh nhân tạo Spút-nic.",
+        "Phóng tàu vũ trụ đưa con người bay vào vũ trụ lần đầu tiên.",
+        "Đưa con người bước chân lên Mặt Trăng.",
+        "Chế tạo thành công máy tính điện tử đầu tiên."
+      ],
+      "answer": 1,
+      "explanation": "Năm 1961, I-u-ri Ga-ga-rin bay vào vũ trụ trên tàu Phương Đông 1, trở thành người đầu tiên bay vào vũ trụ."
+    },
+    {
+      "prompt": "Năm 1955, tổ chức liên minh chính trị – quân sự do Liên Xô và các nước Đông Âu thành lập là",
+      "options": [
+        "Tổ chức Hiệp ước Bắc Đại Tây Dương (NATO).",
+        "Khối SEATO.",
+        "Tổ chức Hiệp ước Vác-sa-va.",
+        "Liên minh châu Âu (EU)."
+      ],
+      "answer": 2,
+      "explanation": "Liên Xô và các nước Đông Âu thành lập Tổ chức Hiệp ước Vác-sa-va năm 1955. NATO được thành lập trước đó, năm 1949."
+    },
+    {
+      "prompt": "Liên bang Cộng hòa xã hội chủ nghĩa Xô viết (Liên Xô) chính thức tan rã vào thời gian nào?",
+      "options": [
+        "Tháng 10/1989.",
+        "Tháng 4/1990.",
+        "Tháng 12/1991.",
+        "Tháng 1/1992."
+      ],
+      "answer": 2,
+      "explanation": "Liên Xô chính thức chấm dứt tồn tại vào tháng 12 năm 1991."
+    },
+    {
+      "prompt": "Sau Chiến tranh thế giới thứ hai, hai đảng nào thay nhau nắm quyền ở Mỹ?",
+      "options": [
+        "Đảng Lao động và Đảng Bảo thủ.",
+        "Đảng Dân chủ và Đảng Cộng hòa.",
+        "Đảng Tự do và Đảng Dân chủ.",
+        "Đảng Xã hội và Đảng Cộng sản."
+      ],
+      "answer": 1,
+      "explanation": "Đảng Dân chủ và Đảng Cộng hòa là hai đảng lớn thay nhau nắm quyền qua các cuộc bầu cử tổng thống ở Mỹ."
+    },
+    {
+      "prompt": "Từ những năm 1950 đến đầu những năm 1970, nền kinh tế các nước Tây Âu có đặc điểm nào?",
+      "options": [
+        "Suy thoái nghiêm trọng do khủng hoảng năng lượng.",
+        "Phát triển nhanh chóng.",
+        "Đứng giậm tại chỗ và phụ thuộc hoàn toàn vào viện trợ.",
+        "Bị thu hẹp quy mô sản xuất công nghiệp."
+      ],
+      "answer": 1,
+      "explanation": "Sau giai đoạn khôi phục kinh tế, nhiều nước Tây Âu bước vào thời kì tăng trưởng nhanh từ thập niên 1950 đến đầu thập niên 1970."
+    },
+    {
+      "prompt": "Năm 1949, Mỹ và một số nước phương Tây thành lập tổ chức quân sự nào?",
+      "options": [
+        "Tổ chức Hiệp ước Vác-sa-va.",
+        "Khối CENTO.",
+        "Tổ chức Hiệp ước Bắc Đại Tây Dương (NATO).",
+        "Hiệp hội các quốc gia Đông Nam Á (ASEAN)."
+      ],
+      "answer": 2,
+      "explanation": "Mỹ, Ca-na-đa và một số nước Tây Âu kí Hiệp ước Bắc Đại Tây Dương năm 1949, lập ra NATO."
+    },
+    {
+      "prompt": "Ý nghĩa quan trọng nhất của sự kiện Liên Xô chế tạo thành công bom nguyên tử (1949) là",
+      "options": [
+        "giúp Liên Xô trở thành quốc gia duy nhất sở hữu vũ khí hạt nhân.",
+        "phá vỡ thế độc quyền vũ khí nguyên tử của Mỹ.",
+        "chấm dứt hoàn toàn Chiến tranh lạnh.",
+        "buộc Mỹ phải xóa bỏ hoàn toàn các căn cứ quân sự ở Tây Âu."
+      ],
+      "answer": 1,
+      "explanation": "Trước năm 1949, Mỹ là nước duy nhất sở hữu bom nguyên tử. Thành công của Liên Xô đã chấm dứt thế độc quyền đó."
+    },
+    {
+      "prompt": "Thành tựu khoa học – kĩ thuật nào của Liên Xô mở đầu kỉ nguyên chinh phục vũ trụ của loài người?",
+      "options": [
+        "Phóng thành công vệ tinh nhân tạo.",
+        "Phóng tàu vũ trụ đưa người lên Mặt Trăng.",
+        "Xây dựng trạm không gian liên hợp.",
+        "Thử nghiệm thành công tên lửa đạn đạo xuyên lục địa."
+      ],
+      "answer": 0,
+      "explanation": "Năm 1957, Liên Xô phóng Spút-nic 1, vệ tinh nhân tạo đầu tiên của Trái Đất. Sự kiện mở đầu thời đại chinh phục vũ trụ."
+    },
+    {
+      "prompt": "Sau khi hoàn thành cách mạng dân chủ nhân dân, các nước Đông Âu đã chuyển sang giai đoạn nào?",
+      "options": [
+        "Phát triển kinh tế tư bản chủ nghĩa.",
+        "Tiến lên chế độ xã hội chủ nghĩa.",
+        "Xây dựng nền kinh tế thị trường tự do.",
+        "Nhập vào Liên bang Cộng hòa xã hội chủ nghĩa Xô viết."
+      ],
+      "answer": 1,
+      "explanation": "Sau khi hoàn thành cách mạng dân chủ nhân dân, các nước Đông Âu chuyển sang xây dựng chủ nghĩa xã hội."
+    },
+    {
+      "prompt": "Nền kinh tế Mỹ giai đoạn từ năm 1945 đến đầu những năm 1970 có xu hướng phát triển như thế nào?",
+      "options": [
+        "Giảm sút nghiêm trọng do cạnh tranh từ Nhật Bản.",
+        "Phát triển mạnh mẽ, giữ vị trí hàng đầu trong thế giới tư bản.",
+        "Phát triển không ổn định và liên tục khủng hoảng.",
+        "Phụ thuộc lớn vào nguồn viện trợ nước ngoài."
+      ],
+      "answer": 1,
+      "explanation": "Trong phần lớn giai đoạn này, kinh tế Mỹ tăng trưởng mạnh và giữ vị trí hàng đầu trong các nước tư bản."
+    },
+    {
+      "prompt": "Ở Tây Âu, xu hướng liên kết khu vực bắt đầu xuất hiện mạnh mẽ trong giai đoạn nào?",
+      "options": [
+        "1945 - 1950.",
+        "1950 - 1973.",
+        "1973 - 1991.",
+        "1991 - 2000."
+      ],
+      "answer": 1,
+      "explanation": "Các mốc 1951 và 1957 đều nằm trong giai đoạn 1950–1973, khi các nước Tây Âu thúc đẩy liên kết qua Cộng đồng Than – Thép và Cộng đồng Kinh tế châu Âu."
+    },
+    {
+      "prompt": "Năm 1957, các nước Tây Âu đã thành lập tổ chức kinh tế nào?",
+      "options": [
+        "Cộng đồng Than – Thép châu Âu.",
+        "Cộng đồng Kinh tế châu Âu (EEC).",
+        "Liên minh châu Âu (EU).",
+        "Hiệp định Thương mại tự do Bắc Mỹ (NAFTA)."
+      ],
+      "answer": 1,
+      "explanation": "Năm 1957, sáu nước Tây Âu kí Hiệp ước Rô-ma thành lập Cộng đồng Kinh tế châu Âu (EEC). Hiệp ước có hiệu lực từ năm 1958."
+    }
+  ],
+  "geography": [
+    {
+      "prompt": "Cây chè ở nước ta được trồng tập trung nhiều nhất ở vùng nào sau đây?",
+      "options": [
+        "Tây Nguyên.",
+        "Đồng bằng sông Cửu Long.",
+        "Trung du và miền núi Bắc Bộ.",
+        "Duyên hải Nam Trung Bộ."
+      ],
+      "answer": 2,
+      "explanation": "Trung du và miền núi Bắc Bộ có nhiều đồi thấp và cao nguyên với khí hậu phù hợp cho cây chè. Thái Nguyên và Phú Thọ là những địa bàn trồng chè tiêu biểu."
+    },
+    {
+      "prompt": "Hoạt động nào sau đây thuộc ngành lâm nghiệp?",
+      "options": [
+        "Nuôi trồng thủy sản nước ngọt.",
+        "Trồng và chăm sóc rừng.",
+        "Khai thác hải sản xa bờ.",
+        "Chăn nuôi gia súc lớn."
+      ],
+      "answer": 1,
+      "explanation": "Trồng và chăm sóc rừng giúp gây dựng và duy trì tài nguyên rừng, thuộc hoạt động lâm nghiệp."
+    },
+    {
+      "prompt": "Công nghiệp chế biến lương thực, thực phẩm ở nước ta có đặc điểm phân bố như thế nào?",
+      "options": [
+        "Chỉ tập trung tại các vùng núi cao.",
+        "Phân bố tập trung duy nhất ở các siêu đô thị.",
+        "Rộng khắp, gắn với nguồn nguyên liệu và thị trường tiêu thụ.",
+        "Chỉ phân bố ở các vùng ven biển miền Trung."
+      ],
+      "answer": 2,
+      "explanation": "Cơ sở chế biến thường đặt gần vùng nguyên liệu hoặc thị trường tiêu thụ. Hai yếu tố này hiện diện ở nhiều vùng nên ngành có phạm vi phân bố rộng."
+    },
+    {
+      "prompt": "Đặc điểm nào sau đây đúng với ngành viễn thông của nước ta hiện nay?",
+      "options": [
+        "Cơ sở vật chất lạc hậu, tốc độ phát triển chậm.",
+        "Phát triển nhanh, mạng lưới ngày càng mở rộng và hiện đại.",
+        "Chỉ phục vụ cho các cơ quan nhà nước.",
+        "Chưa kết nối được với mạng lưới viễn thông quốc tế."
+      ],
+      "answer": 1,
+      "explanation": "Việc mở rộng mạng cáp quang, Internet băng rộng và mạng di động cho thấy hạ tầng viễn thông phát triển và ngày càng hiện đại."
+    },
+    {
+      "prompt": "Thiên nhiên vùng Đông Bắc có mùa đông lạnh hơn vùng Tây Bắc ở những nơi có độ cao tương đương chủ yếu do",
+      "options": [
+        "địa hình cao hơn vùng Tây Bắc rất nhiều.",
+        "hướng các dãy núi ở Đông Bắc tạo điều kiện cho gió mùa Đông Bắc xâm nhập sâu.",
+        "nằm ở tọa độ địa lí gần Xích đạo hơn.",
+        "chịu ảnh hưởng mạnh của gió Tây Nam khô nóng."
+      ],
+      "answer": 1,
+      "explanation": "Các cánh cung núi ở Đông Bắc mở về phía bắc và đông, tạo điều kiện cho gió mùa Đông Bắc xâm nhập sâu, làm mùa đông lạnh hơn ở cùng độ cao."
+    },
+    {
+      "prompt": "Cây cà phê được trồng tập trung nhiều nhất ở vùng nào ở nước ta?",
+      "options": [
+        "Đồng bằng sông Hồng.",
+        "Tây Nguyên.",
+        "Trung du và miền núi Bắc Bộ.",
+        "Bắc Trung Bộ."
+      ],
+      "answer": 1,
+      "explanation": "Tây Nguyên có các cao nguyên đất ba dan và khí hậu phù hợp cho cây cà phê, nên đây là vùng trồng cà phê tập trung lớn nhất nước ta."
+    },
+    {
+      "prompt": "Hoạt động nào sau đây thuộc ngành khai thác thủy sản?",
+      "options": [
+        "Trồng rừng ngập mặn.",
+        "Nuôi tôm hùm trong lồng bè.",
+        "Đánh bắt cá ngừ đại dương.",
+        "Sản xuất thức ăn chăn nuôi."
+      ],
+      "answer": 2,
+      "explanation": "Đánh bắt cá ngừ ngoài biển là thu lấy thủy sản trong tự nhiên, thuộc hoạt động khai thác thủy sản."
+    },
+    {
+      "prompt": "Hoạt động khai thác dầu mỏ và khí tự nhiên ở nước ta hiện nay tập trung chủ yếu ở",
+      "options": [
+        "vùng đồng bằng Bắc Bộ.",
+        "vùng núi Tây Bắc.",
+        "thềm lục địa phía nam.",
+        "vùng vịnh Bắc Bộ."
+      ],
+      "answer": 2,
+      "explanation": "Nhiều mỏ dầu khí tập trung ở các bể trầm tích trên thềm lục địa phía nam, tiêu biểu như bể Cửu Long và Nam Côn Sơn."
+    },
+    {
+      "prompt": "Hoạt động nào sau đây thuộc ngành bưu chính?",
+      "options": [
+        "Cung cấp dịch vụ Internet tốc độ cao.",
+        "Phát sóng truyền hình kĩ thuật số.",
+        "Tiếp nhận, vận chuyển và phát bưu gửi.",
+        "Sản xuất linh kiện điện tử viễn thông."
+      ],
+      "answer": 2,
+      "explanation": "Bưu chính gồm các khâu nhận, vận chuyển và phát thư, gói hoặc kiện hàng đến người nhận."
+    },
+    {
+      "prompt": "So với Đông Bắc, thiên nhiên Tây Bắc có sự phân hóa theo độ cao rõ rệt hơn chủ yếu do",
+      "options": [
+        "chịu tác động của bão nhiều hơn.",
+        "có địa hình núi cao, độ chênh lệch địa hình lớn.",
+        "gần biển hơn so với Đông Bắc.",
+        "có bề mặt địa hình bằng phẳng rộng lớn."
+      ],
+      "answer": 1,
+      "explanation": "Tây Bắc có núi cao và chênh lệch độ cao lớn. Nhiệt độ và thảm thực vật thay đổi rõ theo độ cao, làm các đai thiên nhiên phân hóa rõ hơn."
+    },
+    {
+      "prompt": "Vùng trồng chè lớn nhất cả nước ta hiện nay là",
+      "options": [
+        "Tây Nguyên.",
+        "Trung du và miền núi Bắc Bộ.",
+        "Đông Nam Bộ.",
+        "Đồng bằng sông Cửu Long."
+      ],
+      "answer": 1,
+      "explanation": "Trung du và miền núi Bắc Bộ có nhiều vùng chuyên canh chè, tiêu biểu ở Thái Nguyên, Phú Thọ và vùng Mộc Châu thuộc Sơn La."
+    },
+    {
+      "prompt": "Nhóm ngành công nghiệp chế biến lương thực, thực phẩm nước ta phân bố rộng khắp chủ yếu nhờ",
+      "options": [
+        "lực lượng lao động có trình độ công nghệ cao.",
+        "gắn liền với nguồn nguyên liệu dồi dào và thị trường tiêu thụ rộng lớn.",
+        "nguồn vốn đầu tư nước ngoài tập trung hoàn toàn vào ngành này.",
+        "nguồn nhiên liệu than đá dồi dào tại chỗ."
+      ],
+      "answer": 1,
+      "explanation": "Nông sản, thủy sản và nhu cầu tiêu dùng phân bố ở nhiều nơi, tạo điều kiện cho các cơ sở chế biến hoạt động rộng khắp."
+    },
+    {
+      "prompt": "Dựa vào chỉ tiêu nghèo đa chiều năm 2025, nhận xét nào sau đây đúng về chất lượng cuộc sống dân cư vùng Trung du và miền núi Bắc Bộ?",
+      "options": [
+        "Đời sống cao nhất cả nước, không còn hộ nghèo.",
+        "Đời sống của một bộ phận dân cư còn nhiều khó khăn, tỉ lệ nghèo đa chiều cao nhất cả nước.",
+        "Tỉ lệ nghèo đa chiều thấp hơn hẳn vùng Đồng bằng sông Hồng.",
+        "Chất lượng cuộc sống đồng đều giữa tất cả các huyện xã."
+      ],
+      "answer": 1,
+      "explanation": "Theo Phụ lục I Quyết định 806/QĐ-BNNMT, năm 2025 vùng có tỉ lệ nghèo đa chiều 13,27%, cao nhất trong các vùng được công bố. Tỉ lệ chung của cả nước là 2,95%."
+    }
+  ]
+}</script>
+<script>
+'use strict';
+
+const byId = (id) => document.getElementById(id);
+const questions = JSON.parse(byId('question-data').textContent);
+const names = {history: 'Lịch sử', geography: 'Địa lí'};
+const letters = 'ABCD';
+const home = byId('home');
+const game = byId('game');
+const result = byId('result');
+const answers = byId('answers');
+const feedback = byId('feedback');
+const next = byId('next');
+const sound = byId('sound');
+const fullscreen = byId('fullscreen');
+const celebration = byId('celebration');
+
+let subject = 'history';
+let index = 0;
+let score = 0;
+let answered = false;
+let audio;
+let applauseBuffer;
+let audioEnabled = true;
+let particleTimer;
+
+function show(screen) {
+  for (const view of [home, game, result]) view.hidden = view !== screen;
+  window.scrollTo(0, 0);
+}
+
+function start(selectedSubject) {
+  subject = selectedSubject;
+  index = 0;
+  score = 0;
+  game.className = 'board ' + subject;
+  result.className = 'board result ' + subject;
+  byId('subject').textContent = names[subject];
+  show(game);
+  renderQuestion();
+}
+
+function renderQuestion() {
+  const group = questions[subject];
+  const question = group[index];
+  answered = false;
+  feedback.hidden = true;
+  next.disabled = true;
+  next.textContent = index === group.length - 1 ? 'Xem kết quả' : 'Câu tiếp theo';
+  byId('counter').textContent = 'Câu ' + (index + 1) + ' / ' + group.length;
+  byId('score').textContent = 'Đúng ' + score + ' / ' + index;
+  byId('progress').max = group.length;
+  byId('progress').value = index;
+  byId('question').textContent = question.prompt;
+  answers.replaceChildren();
+  question.options.forEach((option, choice) => {
+    const button = document.createElement('button');
+    button.type = 'button';
+    button.className = 'answer';
+    const letter = document.createElement('span');
+    letter.className = 'letter';
+    letter.textContent = letters[choice];
+    const label = document.createElement('span');
+    label.className = 'answer-text';
+    label.textContent = option;
+    button.append(letter, label);
+    button.addEventListener('click', () => selectAnswer(choice));
+    answers.append(button);
+  });
+  window.scrollTo(0, 0);
+  byId('question').focus({preventScroll: true});
+}
+
+function mark(button, style, symbol, label) {
+  button.classList.add(style);
+  const status = document.createElement('span');
+  status.className = 'answer-status';
+  status.textContent = symbol;
+  status.setAttribute('aria-label', label);
+  button.append(status);
+}
+
+function selectAnswer(choice) {
+  if (answered || game.hidden) return;
+  answered = true;
+  const question = questions[subject][index];
+  const correct = choice === question.answer;
+  for (const button of answers.children) button.setAttribute('aria-disabled', 'true');
+  mark(answers.children[question.answer], 'good', '✓', 'Đáp án đúng');
+  if (correct) {
+    score++;
+    playCorrectSound();
+    launchConfetti();
+  } else {
+    mark(answers.children[choice], 'bad', '×', 'Đáp án đã chọn sai');
+  }
+  byId('score').textContent = 'Đúng ' + score + ' / ' + (index + 1);
+  byId('progress').value = index + 1;
+  const letter = letters[question.answer];
+  byId('verdict').textContent = correct ? 'Chính xác! Đáp án ' + letter : 'Chưa đúng. Đáp án đúng là ' + letter;
+  byId('explanation').textContent = question.explanation;
+  byId('source').hidden = !(subject === 'geography' && index === 12);
+  feedback.classList.toggle('missed', !correct);
+  feedback.hidden = false;
+  next.disabled = false;
+}
+
+function advance() {
+  if (game.hidden || !answered) return;
+  index++;
+  if (index < questions[subject].length) {
+    renderQuestion();
+    return;
+  }
+  byId('total-score').textContent = score + ' / ' + index + ' câu đúng';
+  byId('result-subject').textContent = names[subject];
+  show(result);
+  byId('result-title').focus({preventScroll: true});
+}
+
+function chooseSubject() {
+  show(home);
+  byId('home-title').focus({preventScroll: true});
+}
+
+function restart() {
+  if (game.hidden || (index === 0 && !answered) ||
+      window.confirm('Làm lại từ câu 1? Điểm của lượt đang chơi sẽ được đặt lại.')) start(subject);
+}
+
+function playApplause(context) {
+  if (!applauseBuffer) {
+    const rate = context.sampleRate;
+    const duration = 0.94;
+    applauseBuffer = context.createBuffer(1, Math.ceil(rate * duration), rate);
+    const samples = applauseBuffer.getChannelData(0);
+    const lowFilter = 1 - Math.exp(-2 * Math.PI * 310 / rate);
+    const bodyFilter = 1 - Math.exp(-2 * Math.PI * 3800 / rate);
+    const earlyEcho = Math.round(0.03 * rate);
+    const lateEcho = Math.round(0.055 * rate);
+    const claps = [
+      [0.00, 0.24], [0.055, 0.14], [0.12, 0.22], [0.18, 0.15],
+      [0.24, 0.25], [0.29, 0.17], [0.36, 0.20], [0.42, 0.15],
+      [0.48, 0.19], [0.54, 0.15], [0.61, 0.13], [0.68, 0.09],
+      [0.75, 0.06]
+    ];
+
+    for (const [onset, volume] of claps) {
+      const offset = Math.round(onset * rate);
+      let low = 0;
+      let body = 0;
+
+      for (let frame = 0; frame < rate * 0.13; frame++) {
+        const elapsed = frame / rate;
+        const noise = Math.random() * 2 - 1;
+        low += (noise - low) * lowFilter;
+        body += (noise - body) * bodyFilter;
+        const transient = Math.min(elapsed / 0.0015, 1) * Math.exp(-elapsed / 0.011);
+        const tail = 0.22 * Math.exp(-elapsed / 0.032);
+        const sample = volume * (body - low) * (transient + tail);
+        samples[offset + frame] += sample;
+        samples[offset + frame + earlyEcho] += sample * 0.28;
+        samples[offset + frame + lateEcho] += sample * 0.14;
+      }
+    }
+  }
+
+  const source = context.createBufferSource();
+  source.buffer = applauseBuffer;
+  source.connect(context.destination);
+  source.start();
+}
+
+async function playCorrectSound() {
+  if (!audioEnabled) return;
+  const AudioEngine = window.AudioContext || window.webkitAudioContext;
+  if (!AudioEngine) return;
+  try {
+    audio ||= new AudioEngine();
+    if (audio.state !== 'running') await audio.resume();
+    if (audioEnabled && audio.state === 'running') playApplause(audio);
+  } catch {
+    // Correct answers still show visual feedback when audio is unavailable.
+  }
+}
+
+function launchConfetti() {
+  if (matchMedia('(prefers-reduced-motion: reduce)').matches) return;
+  clearTimeout(particleTimer);
+  celebration.replaceChildren();
+  const colors = ['#f3aa1c', '#6264e8', '#0cab87', '#f379a5', '#32b2e1'];
+  for (let count = 0; count < 23; count++) {
+    const piece = document.createElement('i');
+    piece.className = 'piece';
+    piece.style.left = (2 + Math.random() * 96) + '%';
+    piece.style.backgroundColor = colors[count % colors.length];
+    piece.style.animationDelay = (Math.random() * .15) + 's';
+    piece.style.setProperty('--drift', (Math.random() * 150 - 75) + 'px');
+    celebration.append(piece);
+  }
+  particleTimer = setTimeout(() => celebration.replaceChildren(), 1250);
+}
+
+for (const button of document.querySelectorAll('[data-subject]')) {
+  button.addEventListener('click', () => start(button.dataset.subject));
+}
+byId('choose').addEventListener('click', chooseSubject);
+byId('result-choose').addEventListener('click', chooseSubject);
+byId('restart').addEventListener('click', restart);
+byId('play-again').addEventListener('click', restart);
+next.addEventListener('click', advance);
+sound.addEventListener('click', () => {
+  audioEnabled = !audioEnabled;
+  sound.setAttribute('aria-pressed', String(audioEnabled));
+  sound.textContent = audioEnabled ? '🔊 Âm thanh bật' : '🔇 Âm thanh tắt';
+});
+if (!document.fullscreenEnabled) fullscreen.hidden = true;
+fullscreen.addEventListener('click', async () => {
+  try {
+    if (document.fullscreenElement) await document.exitFullscreen();
+    else await document.documentElement.requestFullscreen();
+  } catch {
+    fullscreen.textContent = 'Toàn màn hình (F11)';
+  }
+});
+document.addEventListener('fullscreenchange', () => {
+  fullscreen.textContent = document.fullscreenElement ? '⛶ Thoát toàn màn hình' : '⛶ Toàn màn hình';
+});
+document.addEventListener('keydown', (event) => {
+  if (game.hidden || event.repeat || event.altKey || event.ctrlKey || event.metaKey) return;
+  const key = event.key.toUpperCase();
+  if (key.length !== 1 || !letters.includes(key) || answered) return;
+  event.preventDefault();
+  const choice = letters.indexOf(key);
+  answers.children[choice].focus({preventScroll: true});
+  selectAnswer(choice);
+});
+</script>
+</body>
+</html>
